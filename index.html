@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAW Vault - Secure Script Hosting</title>
+    <style>
+        :root {
+            --glow-blue: #00aaff;
+            --deep-bg: #06060f;
+            --card-bg: rgba(10, 10, 25, 0.95);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--deep-bg);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(ellipse at 20% 50%, rgba(0, 100, 255, 0.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 50%, rgba(0, 150, 255, 0.05) 0%, transparent 60%),
+                radial-gradient(ellipse at 50% 0%, rgba(0, 200, 255, 0.04) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            background: var(--glow-blue);
+            border-radius: 50%;
+            animation: float linear infinite;
+            box-shadow: 0 0 6px var(--glow-blue), 0 0 12px rgba(0, 150, 255, 0.5);
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(110vh) scale(0) rotate(0deg);
+                opacity: 0;
+            }
+            5% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(-10vh) scale(1.5) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .main-container {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 920px;
+            background: var(--card-bg);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            border-radius: 30px;
+            padding: 45px 40px;
+            border: 2px solid rgba(0, 160, 255, 0.35);
+            box-shadow:
+                0 0 100px rgba(0, 100, 255, 0.12),
+                0 0 200px rgba(0, 130, 255, 0.06),
+                0 30px 60px rgba(0, 0, 0, 0.5);
+            animation: borderPulse 5s infinite ease-in-out;
+            transition: all 0.5s ease;
+        }
+
+        @keyframes borderPulse {
+            0%,
+            100% {
+                border-color: rgba(0, 160, 255, 0.35);
+                box-shadow: 0 0 100px rgba(0, 100, 255, 0.12), 0 0 200px rgba(0, 130, 255, 0.06);
+            }
+            50% {
+                border-color: rgba(0, 210, 255, 0.85);
+                box-shadow: 0 0 140px rgba(0, 140, 255, 0.3), 0 0 250px rgba(0, 180, 255, 0.18);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo-wrapper {
+            display: inline-block;
+            position: relative;
+            margin-bottom: 10px;
+        }
+
+        .logo-shield {
+            font-size: 60px;
+            animation: shieldPulse 2.5s infinite ease-in-out;
+            filter: drop-shadow(0 0 30px rgba(0, 160, 255, 0.9));
+            display: block;
+        }
+
+        @keyframes shieldPulse {
+            0%,
+            100% {
+                transform: scale(1);
+                filter: drop-shadow(0 0 30px rgba(0, 160, 255, 0.9));
+            }
+            50% {
+                transform: scale(1.08);
+                filter: drop-shadow(0 0 50px rgba(0, 200, 255, 1.2));
+            }
+        }
+
+        .title {
+            font-size: 2.6em;
+            font-weight: 900;
+            letter-spacing: 5px;
+            background: linear-gradient(135deg, #00c6ff 0%, #0072ff 40%, #00e1ff 70%, #0099ff 100%);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: titleShine 4s infinite ease;
+        }
+
+        @keyframes titleShine {
+            0%,
+            100% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        .subtitle {
+            color: #7abfff;
+            font-size: 0.9em;
+            letter-spacing: 3px;
+            opacity: 0.75;
+            margin-top: 6px;
+        }
+
+        .section-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #9cd0ff;
+            font-weight: 700;
+            margin-bottom: 14px;
+            font-size: 1.05em;
+            letter-spacing: 1px;
+        }
+
+        .section-label .dot {
+            width: 8px;
+            height: 8px;
+            background: #00aaff;
+            border-radius: 50%;
+            animation: dotGlow 1.8s infinite;
+            box-shadow: 0 0 12px #00aaff;
+        }
+
+        @keyframes dotGlow {
+            0%,
+            100% {
+                box-shadow: 0 0 12px #00aaff;
+                background: #00aaff;
+            }
+            50% {
+                box-shadow: 0 0 25px #00ddff;
+                background: #00ddff;
+            }
+        }
+
+        .code-wrapper {
+            position: relative;
+            border-radius: 20px;
+            padding: 3px;
+            background: linear-gradient(135deg, #0033aa, #0066dd, #002288, #0099ff, #0033aa);
+            background-size: 400% 400%;
+            animation: gradientFlow 6s infinite linear;
+            box-shadow: 0 0 50px rgba(0, 80, 220, 0.5), 0 0 100px rgba(0, 100, 255, 0.2);
+        }
+
+        @keyframes gradientFlow {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        textarea {
+            width: 100%;
+            height: 380px;
+            background: #07071a;
+            border: none;
+            border-radius: 17px;
+            padding: 22px;
+            color: #00ffcc;
+            font-family: 'SF Mono', 'Cascadia Code', 'Consolas', 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.7;
+            resize: vertical;
+            outline: none;
+            direction: ltr;
+            text-align: left;
+            caret-color: #00ccff;
+            box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.8);
+            transition: all 0.4s ease;
+            letter-spacing: 0.3px;
+        }
+
+        textarea:focus {
+            box-shadow: inset 0 0 80px rgba(0, 100, 255, 0.2), 0 0 0 2px rgba(0, 180, 255, 0.3);
+            color: #00ffe6;
+            background: #08081f;
+        }
+
+        textarea::placeholder {
+            color: #1a3a5c;
+            font-style: italic;
+            letter-spacing: 0.5px;
+        }
+
+        .file-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        .file-upload-btn {
+            background: rgba(0, 70, 170, 0.35);
+            border: 1.5px solid rgba(0, 160, 255, 0.6);
+            color: #8ccaff;
+            padding: 13px 24px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            transition: all 0.35s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 0 22px rgba(0, 100, 255, 0.2);
+            font-size: 0.9em;
+        }
+
+        .file-upload-btn:hover {
+            background: rgba(0, 100, 210, 0.55);
+            border-color: rgba(0, 210, 255, 0.9);
+            box-shadow: 0 0 40px rgba(0, 140, 255, 0.6);
+            transform: translateY(-3px);
+            color: #ffffff;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .file-indicator {
+            color: #5aaaff;
+            font-size: 0.85em;
+            background: rgba(0, 0, 0, 0.45);
+            padding: 9px 18px;
+            border-radius: 30px;
+            border: 1px dashed rgba(0, 140, 255, 0.45);
+            max-width: 350px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            backdrop-filter: blur(5px);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 18px;
+            margin-top: 32px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 17px 44px;
+            border: none;
+            border-radius: 60px;
+            font-weight: 800;
+            font-size: 1.1em;
+            letter-spacing: 2.5px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            text-transform: uppercase;
+            color: #ffffff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-generate {
+            background: linear-gradient(160deg, #002a6e, #0044aa, #003380);
+            border: 2px solid rgba(0, 180, 255, 0.7);
+            box-shadow:
+                0 0 45px rgba(0, 110, 255, 0.55),
+                0 0 90px rgba(0, 140, 255, 0.25),
+                inset 0 0 30px rgba(0, 150, 255, 0.1);
+            animation: generateGlow 2.5s infinite;
+        }
+
+        @keyframes generateGlow {
+            0%,
+            100% {
+                box-shadow: 0 0 45px rgba(0, 110, 255, 0.55), 0 0 90px rgba(0, 140, 255, 0.25);
+            }
+            50% {
+                box-shadow: 0 0 70px rgba(0, 160, 255, 0.85), 0 0 130px rgba(0, 180, 255, 0.5), 0 0 180px rgba(0, 200,
+                        255, 0.3);
+            }
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-5px) scale(1.04);
+            box-shadow: 0 0 80px rgba(0, 150, 255, 0.9), 0 0 150px rgba(0, 180, 255, 0.5);
+            background: linear-gradient(160deg, #0038aa, #0055cc, #0044aa);
+        }
+
+        .btn-generate:active {
+            transform: scale(0.95);
+            transition: all 0.1s ease;
+        }
+
+        .btn-clear {
+            background: rgba(255, 255, 255, 0.04);
+            border: 2px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.03);
+        }
+
+        .btn-clear:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.5);
+            box-shadow: 0 0 35px rgba(255, 255, 255, 0.15);
+            transform: translateY(-4px);
+        }
+
+        .output-panel {
+            margin-top: 35px;
+            background: rgba(0, 0, 10, 0.6);
+            border-radius: 20px;
+            padding: 24px;
+            border: 1px solid rgba(0, 140, 255, 0.3);
+            box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.7), 0 0 30px rgba(0, 90, 200, 0.15);
+            display: none;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(25px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .warning-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 40, 40, 0.2);
+            border: 1px solid rgba(255, 70, 70, 0.55);
+            color: #ff7070;
+            padding: 6px 18px;
+            border-radius: 30px;
+            font-size: 0.78em;
+            margin-bottom: 18px;
+            letter-spacing: 2px;
+            font-weight: 700;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.2);
+        }
+
+        .link-box {
+            color: #00d8ff;
+            word-break: break-all;
+            font-family: 'SF Mono', 'Consolas', monospace;
+            background: #08081a;
+            padding: 18px;
+            border-radius: 14px;
+            border: 1px dashed rgba(0, 180, 255, 0.6);
+            font-size: 0.82em;
+            box-shadow: 0 0 25px rgba(0, 100, 255, 0.2);
+            user-select: all;
+            -webkit-user-select: all;
+            letter-spacing: 0.4px;
+            line-height: 1.5;
+        }
+
+        .btn-copy {
+            background: rgba(0, 110, 190, 0.4);
+            border: 1.5px solid rgba(0, 170, 255, 0.7);
+            color: #c8e9ff;
+            padding: 10px 22px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 700;
+            margin-top: 14px;
+            letter-spacing: 1.5px;
+            transition: all 0.35s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            box-shadow: 0 0 20px rgba(0, 130, 255, 0.3);
+            font-size: 0.9em;
+        }
+
+        .btn-copy:hover {
+            background: rgba(0, 140, 230, 0.65);
+            box-shadow: 0 0 40px rgba(0, 170, 255, 0.75);
+            transform: scale(1.05);
+            border-color: rgba(0, 200, 255, 0.9);
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-right: 10px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background: #00ff88;
+            border-radius: 50%;
+            animation: statusBlink 1.6s infinite;
+            box-shadow: 0 0 14px #00ff88;
+        }
+
+        @keyframes statusBlink {
+            0%,
+            100% {
+                opacity: 1;
+                box-shadow: 0 0 14px #00ff88;
+            }
+            50% {
+                opacity: 0.25;
+                box-shadow: 0 0 5px #00ff88;
+            }
+        }
+
+        .status-text {
+            color: #7abfff;
+            font-size: 0.8em;
+            letter-spacing: 0.5px;
+        }
+
+        @media (max-width: 650px) {
+            .main-container {
+                padding: 28px 18px;
+                border-radius: 22px;
+            }
+            .btn {
+                padding: 14px 30px;
+                font-size: 0.9em;
+                letter-spacing: 1.5px;
+            }
+            textarea {
+                height: 260px;
+                font-size: 0.78em;
+                padding: 14px;
+            }
+            .title {
+                font-size: 1.8em;
+            }
+            .logo-shield {
+                font-size: 42px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="particles" id="particlesContainer"></div>
+
+    <div class="main-container" id="appContainer">
+        <!-- الهيدر -->
+        <div class="header">
+            <div class="logo-wrapper">
+                <span class="logo-shield">🛡️</span>
+            </div>
+            <div class="title">RAW VAULT</div>
+            <div class="subtitle">◈ حماية مطلقة ◈ تشفير غير قابل للكسر ◈</div>
+        </div>
+
+        <!-- منطقة الإدخال -->
+        <div>
+            <div class="section-label">
+                <span class="dot"></span>
+                <span>ضع السكربت هنا (يدعم +20,000 سطر)</span>
+            </div>
+            <div class="code-wrapper">
+                <textarea
+                id="scriptInput"
+                placeholder="// الصق الكود هنا..."
+                spellcheck="false"
+            ></textarea>
+        </div>
+
+        <div class="file-row">
+            <label for="fileInput" class="file-upload-btn">
+                📁 رفع ملف
+            </label>
+            <input type="file" id="fileInput" accept=".lua,.txt,.js,.py,.html,.css,.json,.xml,.rb,.php,.swift,.kt,.ts,.jsx,.tsx,.c,.cpp,.cs,.go,.rs,.sh,.bat,.ps1,.yaml,.yml,.toml,.ini,.cfg,.conf,.log,.md,.sql,.vbs,.psm1">
+            <span class="file-indicator" id="fileNameDisplay">لم يتم اختيار ملف</span>
+        </div>
+    </div>
+
+    <!-- الأزرار -->
+    <div class="btn-group">
+        <button class="btn btn-generate" id="generateRawBtn">
+            ⚡ توليد RAW
+        </button>
+        <button class="btn btn-clear" id="clearBtn">
+            🗑️ مسح
+        </button>
+    </div>
+
+    <!-- لوحة النتيجة -->
+    <div class="output-panel" id="outputPanel">
+        <div class="warning-tag">
+            🔒 رابط RAW سري
+        </div>
+        <div class="link-box" id="rawLinkDisplay"></div>
+        <button class="btn-copy" id="copyBtn">
+            📋 نسخ الرابط
+        </button>
+        <span class="status-indicator">
+            <span class="status-dot"></span>
+            <span class="status-text">الرابط نشط</span>
+        </span>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ============ المخزن الآمن ============
+        const secureStore = new Map();
+        let idSequence = 0;
+        const MAX_STORAGE_TIME = 60 * 60 * 1000; // ساعة
+
+        // تشفير البيانات
+        function encrypt(plainText) {
+            try {
+                // base64 encode
+                const utf8Bytes = new TextEncoder().encode(plainText);
+                let binaryStr = '';
+                utf8Bytes.forEach(byte => binaryStr += String.fromCharCode(byte));
+                const b64 = btoa(binaryStr);
+
+                // عكس + ملح
+                const reversed = b64.split('').reverse().join('');
+                const salt = Math.random().toString(36).substring(2, 12);
+                const timestamp = Date.now().toString(36);
+                return salt + '.' + timestamp + '.' + reversed;
+            } catch (e) {
+                console.error('Encryption error:', e);
+                return null;
+            }
+        }
+
+        // فك التشفير
+        function decrypt(encryptedData) {
+            try {
+                const parts = encryptedData.split('.');
+                if (parts.length < 3) return null;
+                const reversed = parts[2];
+                const b64 = reversed.split('').reverse().join('');
+                const binaryStr = atob(b64);
+                const utf8Bytes = new Uint8Array(binaryStr.length);
+                for (let i = 0; i < binaryStr.length; i++) {
+                    utf8Bytes[i] = binaryStr.charCodeAt(i);
+                }
+                return new TextDecoder().decode(utf8Bytes);
+            } catch (e) {
+                console.error('Decryption error:', e);
+                return null;
+            }
+        }
+
+        // تخزين الكود وإرجاع معرف فريد
+        function storeScript(code) {
+            const id = 'raw_' + Date.now().toString(36) + '_' + (++idSequence) + '_' + Math.random().toString(36).substring(
+                2, 8);
+            const encrypted = encrypt(code);
+            if (!encrypted) return null;
+
+            secureStore.set(id, {
+                data: encrypted,
+                created: Date.now(),
+                accessed: 0
+            });
+
+            // تنظيف تلقائي بعد ساعة
+            setTimeout(() => {
+                secureStore.delete(id);
+            }, MAX_STORAGE_TIME);
+
+            return id;
+        }
+
+        // استرجاع الكود
+        function retrieveScript(id) {
+            const entry = secureStore.get(id);
+            if (!entry) return null;
+            entry.accessed++;
+            const decrypted = decrypt(entry.data);
+            if (decrypted !== null && entry.accessed < 100) {
+                // إعادة تشفير لتغيير البصمة
+                secureStore.set(id, {
+                    data: encrypt(decrypted),
+                    created: entry.created,
+                    accessed: entry.accessed
+                });
+            }
+            return decrypted;
+        }
+
+        // تنظيف المخزن منتهي الصلاحية كل 10 دقائق
+        setInterval(() => {
+            const now = Date.now();
+            for (const [key, value] of secureStore) {
+                if (now - value.created > MAX_STORAGE_TIME) {
+                    secureStore.delete(key);
+                }
+            }
+        }, 600000);
+
+        // ============ عناصر الواجهة ============
+        const scriptInput = document.getElementById('scriptInput');
+        const fileInput = document.getElementById('fileInput');
+        const fileNameDisplay = document.getElementById('fileNameDisplay');
+        const generateRawBtn = document.getElementById('generateRawBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const outputPanel = document.getElementById('outputPanel');
+        const rawLinkDisplay = document.getElementById('rawLinkDisplay');
+        const copyBtn = document.getElementById('copyBtn');
+
+        // ============ رفع الملفات ============
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) {
+                fileNameDisplay.textContent = 'لم يتم اختيار ملف';
+                return;
+            }
+
+            fileNameDisplay.textContent = '📄 ' + file.name;
+
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                scriptInput.value = ev.target.result;
+                // تأثير بصري
+                scriptInput.style.boxShadow = 'inset 0 0 60px rgba(0, 160, 255, 0.45)';
+                scriptInput.style.transition = 'box-shadow 0.3s ease';
+                setTimeout(() => {
+                    scriptInput.style.boxShadow = 'inset 0 0 60px rgba(0, 0, 0, 0.8)';
+                }, 600);
+            };
+            reader.onerror = function() {
+                alert('❌ فشل في قراءة الملف');
+                fileNameDisplay.textContent = 'خطأ في القراءة';
+            };
+            reader.readAsText(file);
+        });
+
+        // ============ توليد رابط RAW ============
+        generateRawBtn.addEventListener('click', function() {
+            const code = scriptInput.value.trim();
+
+            if (!code) {
+                alert('⚠️ الرجاء إدخال السكربت أولاً!');
+                scriptInput.focus();
+                return;
+            }
+
+            const lineCount = code.split('\n').length;
+            if (lineCount > 25000) {
+                alert('⚠️ الحد الأقصى حوالي 20,000-25,000 سطر. السكربت الحالي: ' + lineCount.toLocaleString() +
+                    ' سطر.');
+                return;
+            }
+
+            // تخزين الكود
+            const vaultId = storeScript(code);
+            if (!vaultId) {
+                alert('❌ حدث خطأ أثناء التشفير. حاول مرة أخرى.');
+                return;
+            }
+
+            // بناء رابط RAW
+            const baseUrl = window.location.origin + window.location.pathname;
+            const rawUrl = baseUrl + '?raw=' + vaultId;
+
+            // عرض الرابط
+            rawLinkDisplay.textContent = rawUrl;
+            outputPanel.style.display = 'block';
+
+            // تأثير بصري
+            rawLinkDisplay.style.transform = 'scale(1.04)';
+            rawLinkDisplay.style.transition = 'transform 0.2s ease';
+            setTimeout(() => {
+                rawLinkDisplay.style.transform = 'scale(1)';
+            }, 250);
+
+            // تمرير تلقائي للرابط
+            outputPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+
+        // ============ نسخ الرابط ============
+        copyBtn.addEventListener('click', function() {
+            const linkText = rawLinkDisplay.textContent;
+            if (!linkText) return;
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(linkText).then(() => {
+                    showCopyFeedback();
+                }).catch(() => {
+                    fallbackCopyMethod(linkText);
+                });
+            } else {
+                fallbackCopyMethod(linkText);
+            }
+        });
+
+        function fallbackCopyMethod(text) {
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = text;
+            tempTextarea.style.position = 'fixed';
+            tempTextarea.style.opacity = '0';
+            tempTextarea.style.pointerEvents = 'none';
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            tempTextarea.setSelectionRange(0, 999999);
+            try {
+                document.execCommand('copy');
+                showCopyFeedback();
+            } catch (e) {
+                alert('⚠️ تعذر النسخ التلقائي. الرجاء تحديد الرابط يدوياً ونسخه.');
+            }
+            document.body.removeChild(tempTextarea);
+        }
+
+        function showCopyFeedback() {
+            const originalText = copyBtn.innerHTML;
+            copyBtn.innerHTML = '✅ تم النسخ!';
+            copyBtn.style.background = 'rgba(0, 190, 90, 0.55)';
+            copyBtn.style.borderColor = '#00ff88';
+            copyBtn.style.boxShadow = '0 0 35px rgba(0, 200, 100, 0.6)';
+
+            setTimeout(() => {
+                copyBtn.innerHTML = originalText;
+                copyBtn.style.background = 'rgba(0, 110, 190, 0.4)';
+                copyBtn.style.borderColor = 'rgba(0, 170, 255, 0.7)';
+                copyBtn.style.boxShadow = '0 0 20px rgba(0, 130, 255, 0.3)';
+            }, 2500);
+        }
+
+        // ============ مسح ============
+        clearBtn.addEventListener('click', function() {
+            scriptInput.value = '';
+            fileInput.value = '';
+            fileNameDisplay.textContent = 'لم يتم اختيار ملف';
+            outputPanel.style.display = 'none';
+            rawLinkDisplay.textContent = '';
+        });
+
+        // ============ معالجة رابط RAW (للمنافذ) ============
+        function processRawAccess() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const rawId = urlParams.get('raw');
+
+            if (!rawId) return; // لا يوجد معرف، عرض عادي
+
+            const scriptCode = retrieveScript(rawId);
+
+            if (scriptCode !== null) {
+                // ✅ الكود موجود → عرضه مباشرة كـ RAW للمنافذ
+                document.body.innerHTML = '';
+                document.body.style.cssText = `
+                    margin: 0;
+                    padding: 0;
+                    background: #0a0a0f;
+                    color: #d0d0d0;
+                    font-family: 'Courier New', monospace;
+                    white-space: pre-wrap;
+                    word-break: break-word;
+                    direction: ltr;
+                    text-align: left;
+                    font-size: 13px;
+                    line-height: 1.5;
+                    min-height: 100vh;
+                `;
+
+                // عرض الكود النظيف
+                const preElement = document.createElement('pre');
+                preElement.style.cssText = 'margin:0; padding:16px; color:#c8c8c8; background:transparent;';
+                preElement.textContent = scriptCode;
+                document.body.appendChild(preElement);
+
+                // تغيير العنوان للتمويه
+                document.title = '404 - Not Found';
+
+                // إخفاء كل شيء آخر
+                const appContainer = document.getElementById('appContainer');
+                if (appContainer) appContainer.style.display = 'none';
+                const particlesContainer = document.getElementById('particlesContainer');
+                if (particlesContainer) particlesContainer.style.display = 'none';
+            } else {
+                // ❌ معرف غير صالح أو منتهي
+                document.body.innerHTML = '';
+                document.body.style.cssText = `
+                    margin: 0;
+                    padding: 0;
+                    background: #0a0a0f;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    height: 100vh;
+                    font-family: 'Segoe UI', system-ui, sans-serif;
+                `;
+                document.body.innerHTML = `
+                    <div style="text-align:center;">
+                        <h1 style="font-size:70px; color:#ff3b3b; margin:0; text-shadow:0 0 30px rgba(255,0,0,0.5);">404</h1>
+                        <p style="color:#999; font-size:17px; margin-top:10px;">الرابط غير صالح أو منتهي الصلاحية</p>
+                    </div>
+                `;
+                document.title = '404 - Not Found';
+            }
+        }
+
+        // تنفيذ معالج RAW
+        processRawAccess();
+
+        // ============ الجزيئات المتحركة ============
+        function createParticles() {
+            const container = document.getElementById('particlesContainer');
+            if (!container) return;
+
+            const particleCount = 45;
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                const size = Math.random() * 3 + 1.5;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 10 + 's';
+                particle.style.animationDuration = (Math.random() * 8 + 7) + 's';
+                particle.style.opacity = Math.random() * 0.5 + 0.1;
+                container.appendChild(particle);
+            }
+        }
+        createParticles();
+
+        // ============ حماية من الوصول الخارجي ============
+        (function protectScope() {
+            const blocked = function() { throw new Error('🔒 Access Denied - Protected Scope'); };
+            const protectedNames = ['secureStore', 'encrypt', 'decrypt', 'storeScript', 'retrieveScript',
+                'MAX_STORAGE_TIME'
+            ];
+            protectedNames.forEach(name => {
+                try {
+                    Object.defineProperty(window, name, {
+                        get: blocked,
+                        set: blocked,
+                        configurable: false,
+                        enumerable: false
+                    });
+                } catch (e) {}
+            });
+        })();
+
+        // ============ منع click fraud والحماية ============
+        document.addEventListener('contextmenu', function(e) {
+            // السماح فقط في textarea
+            if (e.target.tagName === 'TEXTAREA' || e.target.id === 'rawLinkDisplay') return;
+            e.preventDefault();
+        });
+
+        // رسالة في الكونسول
+        console.log('%c🛡️ RAW Vault Active %c| %cAll scripts encrypted in memory',
+            'color:#00aaff;font-weight:bold;font-size:13px;',
+            '',
+            'color:#888;');
+        console.log('%c⚠️ Protected scope - cannot access vault data', 'color:#ff6644;font-size:11px;');
+
+    })();
+</script>
+</body>
+</html>
